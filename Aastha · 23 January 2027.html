@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aastha · 23 January 2027</title>
+  <style>
+    :root {
+      --paper: #f7f1e7;
+      --paper-2: #efe6d7;
+      --card: #fffdf8;
+      --ink: #241c18;
+      --ink-soft: #65564d;
+      --muted: #8c7b70;
+      --bougain: #b81d5c;
+      --bougain-mid: #d63673;
+      --bougain-deep: #8f1446;
+      --bougain-soft: #f7e4ec;
+      --leaf: #4f6d47;
+      --brass: #9d7a40;
+      --line: rgba(36, 28, 24, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(36, 28, 24, 0.04) 1px, transparent 1px),
+        radial-gradient(circle at 8% 10%, rgba(214, 54, 115, 0.06), transparent 36%),
+        radial-gradient(circle at 92% 85%, rgba(157, 122, 64, 0.07), transparent 40%),
+        linear-gradient(180deg, #faf5ec 0%, #f1e8da 100%);
+      background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+      overflow-x: hidden;
+    }
+
+    #petalCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* Swaying Bougainvillea vines */
+    .vine {
+      position: fixed;
+      pointer-events: none;
+      z-index: 3;
+      width: min(290px, 48vw);
+      height: auto;
+      opacity: 0.94;
+      filter: drop-shadow(0 8px 18px rgba(36, 28, 24, 0.08));
+    }
+
+    .vine.top-left {
+      top: -10px;
+      left: -12px;
+      transform-origin: top left;
+      animation: swayLeft 7.5s ease-in-out infinite alternate;
+    }
+
+    .vine.bottom-right {
+      bottom: -12px;
+      right: -12px;
+      transform-origin: bottom right;
+      animation: swayRight 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes swayLeft {
+      0% { transform: rotate(-1.6deg) translateY(0); }
+      100% { transform: rotate(2.1deg) translateY(5px); }
+    }
+
+    @keyframes swayRight {
+      0% { transform: rotate(1.6deg) translateY(0); }
+      100% { transform: rotate(-2.1deg) translateY(-5px); }
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: rotate(-0.5deg) translateY(0); }
+      50% { transform: rotate(-0.1deg) translateY(-6px); }
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes riseSmoke {
+      0% { opacity: 0.72; transform: translate(-50%, 0) scale(0.75); }
+      100% { opacity: 0; transform: translate(-22%, -46px) scale(2.8); }
+    }
+
+    /* Top utility bar */
+    .top-bar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 248, 0.9);
+      backdrop-filter: blur(8px);
+      color: var(--ink);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(36, 28, 24, 0.08);
+      transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .fab:hover {
+      border-color: var(--bougain);
+      color: var(--bougain);
+      transform: translateY(-1px);
+    }
+
+    .fab:active {
+      transform: scale(0.92);
+    }
+
+    /* Opening Envelope */
+    .envelope-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(36, 28, 24, 0.045) 1px, transparent 1px),
+        linear-gradient(155deg, #fbf7f0 0%, #ede3d3 100%);
+      background-size: 22px 22px, 100% 100%;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-screen.opened {
+      opacity: 0;
+      transform: translateY(-20px) scale(1.03);
+      pointer-events: none;
+    }
+
+    .env-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid rgba(36, 28, 24, 0.14);
+      border-radius: 6px;
+      padding: 40px 30px 34px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(36, 28, 24, 0.12), 0 2px 8px rgba(36, 28, 24, 0.04);
+      animation: floatCard 5.2s ease-in-out infinite;
+    }
+
+    .env-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(157, 122, 64, 0.22);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(1.4deg);
+      width: 104px;
+      height: 24px;
+      background: rgba(212, 195, 166, 0.56);
+      border-left: 1px dashed rgba(36, 28, 24, 0.12);
+      border-right: 1px dashed rgba(36, 28, 24, 0.12);
+    }
+
+    .env-vine {
+      position: absolute;
+      top: -28px;
+      right: -22px;
+      width: 128px;
+      height: auto;
+      pointer-events: none;
+      transform-origin: top right;
+      animation: swayRight 5.6s ease-in-out infinite alternate;
+      filter: drop-shadow(0 5px 10px rgba(36, 28, 24, 0.12));
+    }
+
+    .env-kicker {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .env-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 7vw, 38px);
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .env-title em {
+      font-style: italic;
+      color: var(--bougain);
+    }
+
+    .env-sub {
+      font-size: 14px;
+      color: var(--ink-soft);
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+
+    .btn-open {
+      width: 100%;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      padding: 13px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fffdf8;
+      background: var(--ink);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+    }
+
+    .btn-open:hover {
+      background: var(--bougain);
+      border-color: var(--bougain);
+    }
+
+    .btn-open:active {
+      transform: scale(0.97);
+    }
+
+    /* Main Editorial Column */
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 68px 18px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .sheet {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 32px 26px;
+      position: relative;
+      box-shadow: 0 10px 32px rgba(36, 28, 24, 0.06);
+    }
+
+    .sheet.framed::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(157, 122, 64, 0.16);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 44px 26px 36px;
+    }
+
+    .date-line {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 8.5vw, 52px);
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--bougain);
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      color: var(--ink-soft);
+      max-width: 440px;
+      margin: 0 auto;
+      line-height: 1.65;
+    }
+
+    .sprig-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 26px auto 22px;
+    }
+
+    .sprig-divider::before,
+    .sprig-divider::after {
+      content: "";
+      width: 46px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* Nicknames */
+    .nick-label {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .nick-spotlight {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(24px, 6vw, 30px);
+      color: var(--bougain);
+      min-height: 38px;
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .nick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nick-tag {
+      border: 1px solid rgba(36, 28, 24, 0.16);
+      background: #faf5ec;
+      color: var(--ink);
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .nick-tag:nth-child(odd) { transform: rotate(-1.3deg); }
+    .nick-tag:nth-child(even) { transform: rotate(1.2deg); }
+
+    .nick-tag:hover {
+      border-color: var(--bougain);
+      transform: translateY(-2px) rotate(0deg);
+    }
+
+    .nick-tag.active {
+      background: var(--bougain);
+      border-color: var(--bougain);
+      color: #fffdf8;
+      transform: scale(1.04) rotate(0deg);
+      box-shadow: 0 4px 14px rgba(184, 29, 92, 0.22);
+    }
+
+    /* Soundtrack Vinyl Card */
+    .music-card {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 24px;
+    }
+
+    .vinyl-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      flex-shrink: 0;
+    }
+
+    .vinyl {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #fff7e6 0 7%, var(--bougain) 7% 28%, #1e1815 28% 30%, #2d2521 30% 31%, #1b1614 31% 45%, #2b231f 45% 46%, #181311 46% 62%, #29211e 62% 63%, #14100e 63% 100%);
+      box-shadow: 0 10px 26px rgba(36, 28, 24, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinVinyl 9s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl.playing {
+      animation-play-state: running;
+    }
+
+    .vinyl-arm {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      width: 58px;
+      height: 6px;
+      background: linear-gradient(90deg, #b89b65, #d9c59a);
+      border-radius: 4px;
+      transform-origin: right center;
+      transform: rotate(-32deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+    }
+
+    .vinyl-arm::after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: -4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--brass);
+    }
+
+    .vinyl-arm.playing {
+      transform: rotate(-10deg);
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-kicker {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .track-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .track-artist {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .track-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fffdf8;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn-sm:hover {
+      background: var(--bougain);
+      border-color: var(--bougain);
+    }
+
+    .btn-sm.outline {
+      background: transparent;
+      color: var(--ink);
+      border-color: rgba(36, 28, 24, 0.25);
+    }
+
+    .btn-sm.outline:hover {
+      border-color: var(--bougain);
+      color: var(--bougain);
+    }
+
+    .yt-embed-wrap {
+      margin-top: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #14100e;
+      aspect-ratio: 16 / 9;
+      display: none;
+    }
+
+    .yt-embed-wrap.show {
+      display: block;
+    }
+
+    .yt-embed-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .audio-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .playlist-slot {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      border-top: 1px dashed var(--line);
+      padding-top: 10px;
+    }
+
+    /* Letter */
+    .letter-sheet {
+      background:
+        repeating-linear-gradient(
+          transparent,
+          transparent 31px,
+          rgba(157, 122, 64, 0.09) 31px,
+          rgba(157, 122, 64, 0.09) 32px
+        ),
+        var(--card);
+      padding: 36px 28px 30px;
+    }
+
+    .letter-salute {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .letter-body {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      line-height: 2;
+      color: #342923;
+      white-space: pre-line;
+    }
+
+    .letter-sign {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 19px;
+      color: var(--bougain);
+      text-align: right;
+      margin-top: 22px;
+    }
+
+    /* Reply Box (Your turn, Aastha) */
+    .reply-sheet {
+      background: var(--card);
+      padding: 28px 26px 24px;
+    }
+
+    .reply-kicker {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .reply-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .reply-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .reply-input {
+      width: 100%;
+      min-height: 104px;
+      resize: vertical;
+      border: 1px solid rgba(36, 28, 24, 0.16);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: #faf5ec;
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .reply-input:focus {
+      border-color: var(--bougain);
+      background: #fffdf8;
+    }
+
+    .reply-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .reply-status {
+      font-size: 12px;
+      color: var(--bougain);
+      font-style: italic;
+      margin-left: auto;
+    }
+
+    .saved-reply-card {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--bougain);
+      background: #faf3f6;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .saved-reply-card.show { display: block; }
+
+    .saved-reply-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bougain);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .saved-reply-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    /* Ragebait / Teasing Corner */
+    .tease-sheet {
+      text-align: center;
+      padding: 30px 24px 32px;
+      overflow: hidden;
+    }
+
+    .tease-kicker {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--bougain);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .tease-q {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 18px;
+      line-height: 1.35;
+    }
+
+    .tease-arena {
+      position: relative;
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      border: 1px dashed rgba(36, 28, 24, 0.14);
+      border-radius: 6px;
+      background: #faf5ec;
+      padding: 18px;
+    }
+
+    .tease-btn {
+      padding: 10px 18px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tease-btn.yes {
+      border: 1px solid var(--bougain);
+      background: var(--bougain);
+      color: #fffdf8;
+      z-index: 2;
+    }
+
+    .tease-btn.yes:hover {
+      background: var(--bougain-deep);
+      border-color: var(--bougain-deep);
+    }
+
+    .tease-btn.no {
+      border: 1px solid rgba(36, 28, 24, 0.25);
+      background: #fffdf8;
+      color: var(--ink);
+      position: relative;
+      z-index: 3;
+      touch-action: manipulation;
+    }
+
+    .tease-btn.no.floating {
+      position: absolute;
+      transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1), top 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tease-reply {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--bougain);
+      margin-top: 14px;
+      min-height: 24px;
+    }
+
+    /* Wish Input Box */
+    .wish-box {
+      width: 100%;
+      max-width: 420px;
+      margin: 4px auto 4px;
+    }
+
+    .wish-input {
+      width: 100%;
+      border: 1px solid rgba(36, 28, 24, 0.16);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14.5px;
+      text-align: center;
+      color: var(--ink);
+      background: #faf5ec;
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .wish-input:focus {
+      border-color: var(--bougain);
+      background: #fffdf8;
+    }
+
+    .sealed-wish {
+      width: 100%;
+      max-width: 420px;
+      margin-top: 8px;
+      padding: 14px 16px;
+      border: 1px solid rgba(157, 122, 64, 0.35);
+      border-radius: 6px;
+      background: #faf5ec;
+      display: none;
+      text-align: center;
+    }
+
+    .sealed-wish.show { display: block; }
+
+    .sealed-wish-lbl {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sealed-wish-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--ink);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .sealed-wish-text.blurred {
+      filter: blur(5px);
+      user-select: none;
+    }
+
+    .sealed-wish-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Countdown */
+    .section-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 400;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .countdown-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cd-unit {
+      text-align: center;
+      min-width: 60px;
+    }
+
+    .cd-num {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .cd-lbl {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .cd-sep {
+      width: 1px;
+      height: 28px;
+      background: var(--line);
+    }
+
+    .cd-note {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-top: 14px;
+      font-style: italic;
+    }
+
+    /* Cake */
+    .cake-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .cake-stage {
+      position: relative;
+      width: 220px;
+      height: 160px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .plate {
+      position: absolute;
+      bottom: 8px;
+      width: 208px;
+      height: 14px;
+      background: #e9dfd0;
+      border-radius: 50%;
+      box-shadow: 0 6px 14px rgba(36, 28, 24, 0.12);
+    }
+
+    .cake-body {
+      position: relative;
+      bottom: 14px;
+      width: 166px;
+      height: 82px;
+      background: linear-gradient(180deg, #cf6c92 0%, #b84a75 100%);
+      border-radius: 14px 14px 8px 8px;
+    }
+
+    .frosting {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
+      background: #fff9ef;
+      border-radius: 14px 14px 6px 6px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+    }
+
+    .drip {
+      width: 20px;
+      height: 18px;
+      background: #fff9ef;
+      border-radius: 0 0 12px 12px;
+      margin-bottom: -12px;
+    }
+
+    .drip.tall { height: 26px; margin-bottom: -18px; }
+
+    .candles {
+      position: absolute;
+      top: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 26px;
+    }
+
+    .candle {
+      position: relative;
+      width: 10px;
+      height: 40px;
+      background: #fdf6e9;
+      border: 1px solid rgba(36, 28, 24, 0.12);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .candle::before, .candle::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--bougain);
+      opacity: 0.72;
+    }
+    .candle::before { top: 8px; }
+    .candle::after { top: 20px; }
+
+    .flame {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 20px;
+      background: radial-gradient(circle at 50% 72%, #fff 0%, #f6c453 45%, #d96b27 85%, transparent 100%);
+      border-radius: 50% 50% 40% 40%;
+      animation: flicker 0.2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 9px rgba(217, 107, 39, 0.65));
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .candle.out .flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      pointer-events: none;
+    }
+
+    @keyframes flicker {
+      from { transform: translateX(-50%) scale(1) rotate(-3deg); }
+      to { transform: translateX(-50%) scale(1.06, 0.94) rotate(3deg); }
+    }
+
+    .smoke {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(115, 102, 94, 0.45);
+      transform: translateX(-50%);
+      pointer-events: none;
+      animation: riseSmoke 1.15s ease-out forwards;
+    }
+
+    .wish-btn {
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      padding: 10px 22px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .wish-btn:hover {
+      background: var(--ink);
+      color: #fffdf8;
+    }
+
+    .wish-msg {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--bougain);
+      min-height: 22px;
+    }
+
+    /* Polaroid-style keepsake notes */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .mini-note {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 6px 18px rgba(36, 28, 24, 0.05);
+      transition: transform 0.2s ease;
+    }
+
+    .mini-note:nth-child(1) { transform: rotate(-1.1deg); }
+    .mini-note:nth-child(2) { transform: rotate(0.9deg); }
+    .mini-note:nth-child(3) { transform: rotate(0.7deg); }
+    .mini-note:nth-child(4) { transform: rotate(-0.9deg); }
+
+    .mini-note:hover {
+      transform: rotate(0deg) translateY(-2px);
+    }
+
+    .mini-note .num {
+      font-size: 10px;
+      color: var(--bougain);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      margin-bottom: 7px;
+    }
+
+    .mini-note .text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    /* Bougainvillea Tribute Card */
+    .bougain-sheet {
+      padding: 32px 26px 28px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 90% 12%, rgba(214, 54, 115, 0.08), transparent 42%),
+        var(--card);
+    }
+
+    .bougain-kicker {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bougain);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .bougain-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .bougain-title em {
+      font-style: italic;
+      color: var(--bougain);
+    }
+
+    .bougain-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: #3a2e28;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Polaroid Memory Frames */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .polaroid {
+      background: #fffdf8;
+      border: 1px solid rgba(36, 28, 24, 0.12);
+      border-radius: 3px;
+      padding: 9px 9px 14px;
+      box-shadow: 0 10px 24px rgba(36, 28, 24, 0.09);
+      position: relative;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .polaroid:nth-child(1) { transform: rotate(-2.2deg); }
+    .polaroid:nth-child(2) { transform: rotate(1.4deg) translateY(6px); }
+    .polaroid:nth-child(3) { transform: rotate(-1.1deg); }
+
+    .polaroid:hover {
+      transform: rotate(0deg) translateY(-4px) scale(1.02);
+      z-index: 4;
+    }
+
+    .polaroid-tape {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(2deg);
+      width: 52px;
+      height: 16px;
+      background: rgba(212, 195, 166, 0.6);
+    }
+
+    .polaroid-photo {
+      aspect-ratio: 4 / 4.2;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(214, 54, 115, 0.13), transparent 55%),
+        linear-gradient(155deg, #f5ede1, #eadfcf);
+      border: 1px dashed rgba(36, 28, 24, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 11px;
+      line-height: 1.45;
+      gap: 6px;
+    }
+
+    .polaroid-photo svg {
+      opacity: 0.75;
+    }
+
+    .polaroid-cap {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 12.5px;
+      color: var(--ink);
+      text-align: center;
+      margin-top: 9px;
+      line-height: 1.35;
+    }
+
+    .proto-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 14px;
+    }
+
+    /* School-to-Now Mini Timeline */
+    .timeline {
+      position: relative;
+      margin: 10px auto 0;
+      padding-left: 24px;
+      max-width: 480px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 6px;
+      bottom: 6px;
+      width: 1px;
+      background: rgba(157, 122, 64, 0.38);
+    }
+
+    .tl-item {
+      position: relative;
+      padding-bottom: 18px;
+    }
+
+    .tl-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -21px;
+      top: 6px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bougain);
+      box-shadow: 0 0 0 4px var(--bougain-soft);
+    }
+
+    .tl-when {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .tl-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    /* Open When... Mini Envelopes */
+    .openwhen-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .mini-env {
+      border: 1px solid rgba(36, 28, 24, 0.15);
+      background: #faf5ec;
+      border-radius: 6px;
+      padding: 16px 12px 14px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .mini-env:hover {
+      border-color: var(--bougain);
+      transform: translateY(-2px);
+    }
+
+    .mini-env.active {
+      border-color: var(--bougain);
+      background: #fbf2f6;
+      box-shadow: 0 6px 18px rgba(184, 29, 92, 0.12);
+    }
+
+    .mini-env-seal {
+      width: 24px;
+      height: 24px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: var(--bougain);
+      color: #fffdf8;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-env-lbl {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-env-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .openwhen-reveal {
+      margin-top: 14px;
+      padding: 18px 18px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(184, 29, 92, 0.22);
+      background: #fff9fb;
+      text-align: center;
+      display: none;
+    }
+
+    .openwhen-reveal.show {
+      display: block;
+    }
+
+    .openwhen-reveal-title {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--bougain);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .openwhen-reveal-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    /* Final Promise Stamp Card */
+    .promise-card {
+      text-align: center;
+      padding: 34px 26px 32px;
+      background:
+        radial-gradient(circle at 12% 88%, rgba(214, 54, 115, 0.07), transparent 45%),
+        var(--card);
+    }
+
+    .promise-stamp {
+      display: inline-block;
+      border: 1.5px solid var(--bougain);
+      color: var(--bougain);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 3px;
+      transform: rotate(-1.5deg);
+      margin-bottom: 14px;
+    }
+
+    .promise-line {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(19px, 4.5vw, 23px);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--ink);
+      max-width: 460px;
+      margin: 0 auto 10px;
+    }
+
+    .promise-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+
+    .footer {
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 6px;
+    }
+
+    /* Edit Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 28, 24, 0.44);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px 22px;
+      box-shadow: 0 22px 54px rgba(36, 28, 24, 0.24);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-card h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .modal-card .m-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #faf5ec;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--bougain);
+      background: #fff;
+    }
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn-ghost {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save {
+      flex: 1.4;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      background: var(--ink);
+      color: #fffdf8;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vine, .env-vine, .env-card, .flame, .vinyl { animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+
+    @media (max-width: 560px) {
+      .music-card { flex-direction: column; text-align: center; gap: 18px; }
+      .track-actions { justify-content: center; }
+      .polaroid-grid { grid-template-columns: 1fr; max-width: 260px; margin: 8px auto 0; }
+      .openwhen-grid { grid-template-columns: 1fr; }
+      .notes-grid { grid-template-columns: 1fr; }
+      .cd-sep { display: none; }
+      .sheet { padding: 26px 20px; }
+      .letter-sheet { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="petalCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Swaying Bougainvillea Corner Branches -->
+  <svg class="vine top-left" viewBox="0 0 280 230" fill="none" aria-hidden="true">
+    <path d="M-8 14 C 46 38, 88 58, 136 102 C 166 130, 198 142, 238 148" stroke="#594235" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M36 32 C 50 66, 62 88, 84 126" stroke="#594235" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M104 72 C 132 54, 158 46, 192 48" stroke="#594235" stroke-width="2" stroke-linecap="round"/>
+    <path d="M24 26 C 10 48, 22 70, 44 68 C 48 44, 42 30, 24 26 Z" fill="#4f6d47" opacity="0.9"/>
+    <path d="M72 48 C 88 22, 114 22, 120 42 C 102 56, 84 56, 72 48 Z" fill="#638359" opacity="0.88"/>
+    <path d="M62 88 C 38 96, 34 120, 52 130 C 66 116, 70 100, 62 88 Z" fill="#47633f" opacity="0.86"/>
+    <path d="M134 98 C 148 72, 172 72, 178 92 C 160 104, 146 106, 134 98 Z" fill="#597850" opacity="0.88"/>
+    <path d="M180 130 C 178 156, 198 166, 214 152 C 206 134, 194 128, 180 130 Z" fill="#638359" opacity="0.86"/>
+    <g transform="translate(50,50)">
+      <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#b81d5c" opacity="0.93"/>
+      <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#d63673" opacity="0.9"/>
+      <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#8f1446" opacity="0.92"/>
+      <circle cx="0" cy="0" r="2.7" fill="#fff8ea"/>
+    </g>
+    <g transform="translate(120,80) scale(1.16)">
+      <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#cc2668" opacity="0.94"/>
+      <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#9c164c" opacity="0.92"/>
+      <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#e24d86" opacity="0.9"/>
+      <circle cx="0" cy="0" r="2.5" fill="#fff8ea"/>
+    </g>
+    <g transform="translate(86,126) scale(0.95) rotate(18)">
+      <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#a61b52" opacity="0.92"/>
+      <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#e24d86" opacity="0.9"/>
+      <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#b81d5c" opacity="0.93"/>
+      <circle cx="0" cy="0" r="2.6" fill="#fff8ea"/>
+    </g>
+    <g transform="translate(190,48) scale(0.88) rotate(-14)">
+      <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#d63673" opacity="0.92"/>
+      <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#8f1446" opacity="0.92"/>
+      <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#cc2668" opacity="0.93"/>
+      <circle cx="0" cy="0" r="2.5" fill="#fff8ea"/>
+    </g>
+    <g transform="translate(226,142) scale(0.84) rotate(26)">
+      <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#b81d5c" opacity="0.93"/>
+      <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#e24d86" opacity="0.9"/>
+      <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#8f1446" opacity="0.92"/>
+      <circle cx="0" cy="0" r="2.4" fill="#fff8ea"/>
+    </g>
+  </svg>
+
+  <svg class="vine bottom-right" viewBox="0 0 280 230" fill="none" aria-hidden="true">
+    <g transform="rotate(180 140 115)">
+      <path d="M-8 14 C 46 38, 88 58, 136 102 C 166 130, 198 142, 238 148" stroke="#594235" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M36 32 C 50 66, 62 88, 84 126" stroke="#594235" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M24 26 C 10 48, 22 70, 44 68 C 48 44, 42 30, 24 26 Z" fill="#4f6d47" opacity="0.9"/>
+      <path d="M72 48 C 88 22, 114 22, 120 42 C 102 56, 84 56, 72 48 Z" fill="#638359" opacity="0.88"/>
+      <path d="M134 98 C 148 72, 172 72, 178 92 C 160 104, 146 106, 134 98 Z" fill="#597850" opacity="0.88"/>
+      <g transform="translate(54,52)">
+        <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#b81d5c" opacity="0.93"/>
+        <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#d63673" opacity="0.9"/>
+        <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#8f1446" opacity="0.92"/>
+        <circle cx="0" cy="0" r="2.7" fill="#fff8ea"/>
+      </g>
+      <g transform="translate(122,84) scale(1.08)">
+        <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#e24d86" opacity="0.9"/>
+        <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#9c164c" opacity="0.92"/>
+        <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#b81d5c" opacity="0.93"/>
+        <circle cx="0" cy="0" r="2.5" fill="#fff8ea"/>
+      </g>
+      <g transform="translate(90,126) scale(0.88) rotate(22)">
+        <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#a61b52" opacity="0.92"/>
+        <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#d63673" opacity="0.9"/>
+        <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#b81d5c" opacity="0.93"/>
+        <circle cx="0" cy="0" r="2.5" fill="#fff8ea"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- Minimal top-right buttons -->
+  <div class="top-bar">
+    <button class="fab" id="confettiBtn" title="Petal Shower" aria-label="Petal Shower">✦</button>
+    <button class="fab" id="musicBtn" title="Play / Pause Ambient Tune" aria-label="Toggle Tune">♪</button>
+    <button class="fab" id="editBtn" title="Edit Card" aria-label="Edit Card">✎</button>
+  </div>
+
+  <!-- Sealed Envelope Opener -->
+  <div class="envelope-screen" id="envelopeScreen">
+    <div class="env-card">
+      <div class="tape"></div>
+      <svg class="env-vine" viewBox="0 0 140 108" fill="none" aria-hidden="true">
+        <path d="M126 8 C 98 28, 74 40, 42 62" stroke="#594235" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M90 22 C 84 4, 66 2, 60 18 C 72 26, 80 26, 90 22 Z" fill="#4f6d47" opacity="0.9"/>
+        <path d="M62 44 C 60 62, 76 68, 86 54 C 78 44, 70 42, 62 44 Z" fill="#638359" opacity="0.88"/>
+        <g transform="translate(94,30) scale(0.92)">
+          <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#b81d5c" opacity="0.93"/>
+          <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#e24d86" opacity="0.9"/>
+          <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#8f1446" opacity="0.92"/>
+          <circle cx="0" cy="0" r="2.5" fill="#fff8ea"/>
+        </g>
+        <g transform="translate(48,62) scale(0.86) rotate(-18)">
+          <path d="M0 -19 C 13 -15, 15 -2, 0 4 C -15 -2, -13 -15, 0 -19 Z" fill="#d63673" opacity="0.92"/>
+          <path d="M17 8 C 8 19, -4 15, -2 0 C 8 -8, 19 -4, 17 8 Z" fill="#9c164c" opacity="0.92"/>
+          <path d="M-17 8 C -8 19, 4 15, 2 0 C -8 -8, -19 -4, -17 8 Z" fill="#b81d5c" opacity="0.93"/>
+          <circle cx="0" cy="0" r="2.4" fill="#fff8ea"/>
+        </g>
+      </svg>
+
+      <div class="env-kicker">23 . 01 . 2027</div>
+      <h1 class="env-title">For <em>Aastha</em></h1>
+      <p class="env-sub">Thoda sa sukoon, kuch Bougainvillea, aur tere birthday ke liye ek chhota sa note.</p>
+      <button class="btn-open" id="openCardBtn">Open Letter</button>
+    </div>
+  </div>
+
+  <!-- Main Keepsake Card -->
+  <main class="wrapper">
+    <!-- 1. Hero + Exact 6 Nicknames -->
+    <section class="sheet framed hero">
+      <div class="tape"></div>
+      <div class="date-line">Saturday · 23 January 2027</div>
+      <h1>Happy Birthday,<br /><em>Aastha</em></h1>
+      <p class="hero-sub">Koi badi speech nahi, bas ek chhota sa corner — tere naam, tere flowers, aur tere vibe ke liye.</p>
+
+      <div class="sprig-divider" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+          <g transform="translate(18,19)">
+            <path d="M0 -13 C 9 -10, 10 -1, 0 3 C -10 -1, -9 -10, 0 -13 Z" fill="#b81d5c" opacity="0.93"/>
+            <path d="M11 6 C 6 13, -3 10, -1 0 C 6 -6, 13 -3, 11 6 Z" fill="#e24d86" opacity="0.9"/>
+            <path d="M-11 6 C -6 13, 3 10, 1 0 C -6 -6, -13 -3, -11 6 Z" fill="#8f1446" opacity="0.92"/>
+            <circle cx="0" cy="0" r="2.2" fill="#fff8ea"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="nick-label">The names I call you</div>
+      <div class="nick-spotlight" id="nickSpotlight" title="Tap for next name">chhotu shikari</div>
+      <div class="nick-tags" id="nickTags"></div>
+    </section>
+
+    <!-- 2. Her Relaxing Soundtrack Vinyl Card -->
+    <section class="sheet music-card reveal">
+      <div class="vinyl-wrap">
+        <div class="vinyl" id="vinylDisc" aria-hidden="true"></div>
+        <div class="vinyl-arm" id="vinylArm" aria-hidden="true"></div>
+      </div>
+      <div class="track-info">
+        <div class="track-kicker">Her Relaxing Track · 01</div>
+        <div class="track-title">Dooron Dooron</div>
+        <div class="track-artist">Paresh Pahuja · Shiv Tandan · Meghdeep Bose</div>
+        <div class="track-actions">
+          <button class="btn-sm" id="ytToggleBtn" type="button">Play Dooron Dooron</button>
+          <button class="btn-sm outline" id="vinylPlayBtn" type="button">Soft Chords</button>
+          <a class="btn-sm outline" href="https://www.youtube.com/watch?v=LV_wiOhO40Q" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+        </div>
+        <div class="yt-embed-wrap" id="ytEmbedWrap">
+          <iframe id="ytFrame" title="Dooron Dooron - Paresh Pahuja" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="audio-note" id="localAudioNote">Internet par <strong>Play Dooron Dooron</strong> se seedha yahi song bajega (offline mein Soft Chords suno).</div>
+        <div class="playlist-slot">Tera relaxing soundtrack — aage aur favourites bhi judte rahenge.</div>
+      </div>
+    </section>
+
+    <!-- 2b. A Note About Bougainvillea -->
+    <section class="sheet framed bougain-sheet reveal">
+      <div class="bougain-kicker">Your favourite flower</div>
+      <h2 class="bougain-title">About <em>Bougainvillea</em></h2>
+      <p class="bougain-text">Bougainvillea na ek ajeeb si khoobsurti rakhta hai — patli, papery si pankhudiyan jo har tez dhoop aur hawa mein bhi apna rang nahi chhodtin. Jahan bhi ugta hai, bina zyada shor machaye ek khaali si deewar ko bhi poora khubsurat bana deta hai. Shayed isliye mujhe ye tere jaisa lagta hai — simple, stubbornly bright, aur jahan jaaye wahan apna alag hi colour chhod jaaye.</p>
+    </section>
+
+    <!-- 3. The Letter -->
+    <section class="sheet letter-sheet reveal">
+      <div class="letter-salute">Sun na,</div>
+      <div class="letter-body" id="letterBody"></div>
+      <div class="letter-sign" id="letterSign"></div>
+    </section>
+
+    <!-- 3b. Aastha's Reply Box -->
+    <section class="sheet reply-sheet reveal">
+      <div class="reply-kicker">Your turn</div>
+      <div class="reply-title">Ab tu bhi kuch likh de</div>
+      <p class="reply-sub">Jo bhi bolna ho — tareef, daant, ya koi random bakwaas. Save karke copy daba dena, phir seedha Instagram DM mein paste kar de.</p>
+      <textarea class="reply-input" id="replyInput" placeholder="Yahan likh, Aastha..."></textarea>
+      <div class="reply-actions">
+        <button class="btn-sm" id="saveReplyBtn" type="button">Save Note</button>
+        <button class="btn-sm outline" id="copyReplyBtn" type="button">Copy for DM</button>
+        <span class="reply-status" id="replyStatus"></span>
+      </div>
+      <div class="saved-reply-card" id="savedReplyCard">
+        <div class="saved-reply-label">Saved on this card</div>
+        <div class="saved-reply-text" id="savedReplyText"></div>
+      </div>
+    </section>
+
+    <!-- 3c. Playful Flirt + Ragebait Corner -->
+    <section class="sheet tease-sheet reveal">
+      <div class="tease-kicker">Honest sawaal · no cheating</div>
+      <h2 class="tease-q">Sach batao, mere bina tera din thoda boring hota hai na?</h2>
+      <div class="tease-arena" id="teaseArena">
+        <button class="tease-btn yes" id="teaseYesBtn" type="button">Haan, thoda sa</button>
+        <button class="tease-btn no" id="teaseNoBtn" type="button">Bilkul nahi</button>
+      </div>
+      <div class="tease-reply" id="teaseReply"></div>
+    </section>
+
+    <!-- 4. Countdown -->
+    <section class="sheet reveal">
+      <h2 class="section-title" id="cdHeading">Countdown to 23 January</h2>
+      <div class="countdown-row">
+        <div class="cd-unit"><div class="cd-num" id="cdDays">00</div><div class="cd-lbl">Days</div></div>
+        <div class="cd-sep"></div>
+        <div class="cd-unit"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">Hours</div></div>
+        <div class="cd-sep"></div>
+        <div class="cd-unit"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">Mins</div></div>
+        <div class="cd-sep"></div>
+        <div class="cd-unit"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">Secs</div></div>
+      </div>
+      <div class="cd-note" id="cdNote">Thoda sa wait aur, phir treat pakki.</div>
+    </section>
+
+    <!-- 5. Candle Wish -->
+    <section class="sheet cake-wrap reveal">
+      <h2 class="section-title" style="margin-bottom: 2px;">Make a quiet wish</h2>
+      <p style="font-size: 13px; color: var(--ink-soft);">Candles par tap kar ya niche button daba</p>
+
+      <div class="wish-box">
+        <input class="wish-input" id="wishInput" type="text" placeholder="Apni birthday wish yahan likh de..." />
+      </div>
+
+      <div class="cake-stage">
+        <div class="plate"></div>
+        <div class="cake-body">
+          <div class="candles">
+            <div class="candle" data-candle="0"><div class="flame"></div></div>
+            <div class="candle" data-candle="1"><div class="flame"></div></div>
+            <div class="candle" data-candle="2"><div class="flame"></div></div>
+          </div>
+          <div class="frosting">
+            <div class="drip"></div>
+            <div class="drip tall"></div>
+            <div class="drip"></div>
+            <div class="drip tall"></div>
+            <div class="drip"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="wish-btn" id="blowAllBtn">Blow Out Candles</button>
+      <div class="wish-msg" id="wishMsg"></div>
+      <div class="sealed-wish" id="sealedWishCard">
+        <div class="sealed-wish-lbl">Wish sealed for 23 Jan 2027</div>
+        <div class="sealed-wish-text blurred" id="sealedWishText"></div>
+        <div class="sealed-wish-actions">
+          <button class="btn-sm outline" id="toggleWishBtn" type="button">Show / Hide</button>
+          <button class="btn-sm outline" id="copyWishBtn" type="button">Copy Wish</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Keepsake Mini Notes -->
+    <section class="notes-grid reveal">
+      <div class="mini-note">
+        <div class="num">01</div>
+        <div class="text">Tere saath bematlab ki baaton pe jitni hassi aati hai, kahin aur nahi aati.</div>
+      </div>
+      <div class="mini-note">
+        <div class="num">02</div>
+        <div class="text">Kahin Dooron Dooron baj raha ho aur shaanti ho — bas wahi calm vibe rahe tere poore saal.</div>
+      </div>
+      <div class="mini-note">
+        <div class="num">03</div>
+        <div class="text">Dora the explorer banke aise hi naye plans aur naye kisse laati reh.</div>
+      </div>
+      <div class="mini-note">
+        <div class="num">04</div>
+        <div class="text">Bougainvillea ki tarah simple, bright aur hamesha khilti rehna. Happy 2027, Aastha.</div>
+      </div>
+    </section>
+
+    <!-- 7. Polaroid Memory Frames -->
+    <section class="sheet reveal">
+      <h2 class="section-title" style="margin-bottom: 4px;">Little Polaroids</h2>
+      <div class="polaroid-grid">
+        <div class="polaroid">
+          <div class="polaroid-tape"></div>
+          <div class="polaroid-photo">
+            <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+              <g transform="translate(18,19)">
+                <path d="M0 -13 C 9 -10, 10 -1, 0 3 C -10 -1, -9 -10, 0 -13 Z" fill="#b81d5c" opacity="0.85"/>
+                <path d="M11 6 C 6 13, -3 10, -1 0 C 6 -6, 13 -3, 11 6 Z" fill="#e24d86" opacity="0.8"/>
+                <path d="M-11 6 C -6 13, 3 10, 1 0 C -6 -6, -13 -3, -11 6 Z" fill="#8f1446" opacity="0.85"/>
+                <circle cx="0" cy="0" r="2.2" fill="#fff8ea"/>
+              </g>
+            </svg>
+            <span>Memory 01</span>
+          </div>
+          <div class="polaroid-cap">Old school days</div>
+        </div>
+
+        <div class="polaroid">
+          <div class="polaroid-tape"></div>
+          <div class="polaroid-photo">
+            <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+              <g transform="translate(18,19)">
+                <path d="M0 -13 C 9 -10, 10 -1, 0 3 C -10 -1, -9 -10, 0 -13 Z" fill="#cc2668" opacity="0.85"/>
+                <path d="M11 6 C 6 13, -3 10, -1 0 C 6 -6, 13 -3, 11 6 Z" fill="#8f1446" opacity="0.85"/>
+                <path d="M-11 6 C -6 13, 3 10, 1 0 C -6 -6, -13 -3, -11 6 Z" fill="#e24d86" opacity="0.8"/>
+                <circle cx="0" cy="0" r="2.2" fill="#fff8ea"/>
+              </g>
+            </svg>
+            <span>Memory 02</span>
+          </div>
+          <div class="polaroid-cap">That random laugh</div>
+        </div>
+
+        <div class="polaroid">
+          <div class="polaroid-tape"></div>
+          <div class="polaroid-photo">
+            <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+              <g transform="translate(18,19)">
+                <path d="M0 -13 C 9 -10, 10 -1, 0 3 C -10 -1, -9 -10, 0 -13 Z" fill="#a61b52" opacity="0.85"/>
+                <path d="M11 6 C 6 13, -3 10, -1 0 C 6 -6, 13 -3, 11 6 Z" fill="#d63673" opacity="0.8"/>
+                <path d="M-11 6 C -6 13, 3 10, 1 0 C -6 -6, -13 -3, -11 6 Z" fill="#b81d5c" opacity="0.85"/>
+                <circle cx="0" cy="0" r="2.2" fill="#fff8ea"/>
+              </g>
+            </svg>
+            <span>Memory 03</span>
+          </div>
+          <div class="polaroid-cap">23 Jan 2027</div>
+        </div>
+      </div>
+      <div class="proto-note">Kuch yaadein photo se zyada dil mein reh jaati hain.</div>
+    </section>
+
+    <!-- 8. School-to-Now Mini Timeline -->
+    <section class="sheet reveal">
+      <h2 class="section-title">How it started → Now</h2>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-when">Then · Purana School</div>
+          <div class="tl-text">Woh ek saal jab saath padhe — tab shayad andaza bhi nahi tha ki itni acchi dosti ban jayegi.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-when">In Between</div>
+          <div class="tl-text">School badal gaya, routine badla, par teasing, nicknames aur bematlab ki baatein bilkul same rahin.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-when">Now · 23 Jan 2027</div>
+          <div class="tl-text">Aaj bhi koi accha kissa ho ya bas dimaag fresh karna ho, sabse pehle tera hi naam aata hai.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Open When... Mini Envelopes -->
+    <section class="sheet reveal">
+      <h2 class="section-title" style="margin-bottom: 4px;">Open when...</h2>
+      <p style="text-align: center; font-size: 13px; color: var(--ink-soft); margin-bottom: 12px;">Birthday ke baad bhi rakh lena — kisi envelope par tap kar.</p>
+      <div class="openwhen-grid" id="openWhenGrid">
+        <button class="mini-env" type="button" data-ow="mood">
+          <div class="mini-env-seal">✦</div>
+          <div class="mini-env-lbl">Open when</div>
+          <div class="mini-env-title">Mood off ho</div>
+        </button>
+        <button class="mini-env" type="button" data-ow="miss">
+          <div class="mini-env-seal">♪</div>
+          <div class="mini-env-lbl">Open when</div>
+          <div class="mini-env-title">Meri yaad aaye</div>
+        </button>
+        <button class="mini-env" type="button" data-ow="bored">
+          <div class="mini-env-seal">↗</div>
+          <div class="mini-env-lbl">Open when</div>
+          <div class="mini-env-title">Bore ho rahi ho</div>
+        </button>
+      </div>
+      <div class="openwhen-reveal" id="openWhenReveal">
+        <div class="openwhen-reveal-title" id="owTitle"></div>
+        <div class="openwhen-reveal-text" id="owText"></div>
+      </div>
+    </section>
+
+    <!-- 10. Closing Promise Stamp -->
+    <section class="sheet framed promise-card reveal">
+      <div class="promise-stamp">2027 Promise</div>
+      <p class="promise-line">Saal badal jaye, exams ya schedules kitne bhi busy ho jayein — chhotu shikari ko tang karne ka department hamesha open rahega.</p>
+      <div class="promise-sub">Happy Birthday in advance, Aastha.</div>
+    </section>
+
+    <div class="footer">for Aastha · 23 January 2027</div>
+  </main>
+
+  <!-- Edit Modal -->
+  <div class="modal hidden" id="editModal">
+    <div class="modal-card">
+      <h3>Edit Card</h3>
+      <p class="m-sub">Yahan se nicknames (comma-separated), letter, ya apna naam change kar sakte ho.</p>
+      <div class="field">
+        <label for="inNicknames">Nicknames</label>
+        <input id="inNicknames" type="text" />
+      </div>
+      <div class="field">
+        <label for="inMessage">Letter</label>
+        <textarea id="inMessage"></textarea>
+      </div>
+      <div class="field">
+        <label for="inSign">Sign-off</label>
+        <input id="inSign" type="text" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="cancelEditBtn">Cancel</button>
+        <button class="btn-save" id="saveEditBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "aastha_bday_card_v5";
+      const TARGET_DATE = new Date("2027-01-23T00:00:00+05:30").getTime();
+
+      const defaults = {
+        nicknames: [
+          "chhotu shikari",
+          "asul",
+          "dora the explorer",
+          "chubby cheeks",
+          "yuvaa",
+          "aasu"
+        ],
+        message: `Main zyada cheesy baatein likhne mein accha nahi hoon — haan thoda flirt aur tang zaroor kar leta hoon, par itna kehna tha ki tu sach mein kaafi special hai.
+
+Bina kisi show-off ke, jab bhi kisi se dil ki baat karni ho ya bina wajah hasna ho, sabse pehle tera hi naam aata hai. (Iska matlab ye mat samajh lena ki zyada tareef mil gayi, treat phir bhi baaki hai.)
+
+23 January ko tera birthday hai — bas yahi dua hai ki aane wala saal tere liye peaceful ho, halka ho, aur jo bhi tu soche woh dheere-dheere poora ho.
+
+Baaki aise hi rehna — chubby cheeks.`,
+        sign: "— Yuvraj"
+      };
+
+      let cardData = { ...defaults, nicknames: [...defaults.nicknames] };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.nicknames) && saved.nicknames.length) {
+          cardData = {
+            nicknames: saved.nicknames,
+            message: saved.message || defaults.message,
+            sign: saved.sign || defaults.sign
+          };
+        }
+      } catch (e) {}
+
+      const envelopeScreen = document.getElementById("envelopeScreen");
+      const openCardBtn = document.getElementById("openCardBtn");
+      const nickSpotlight = document.getElementById("nickSpotlight");
+      const nickTags = document.getElementById("nickTags");
+      const letterBody = document.getElementById("letterBody");
+      const letterSign = document.getElementById("letterSign");
+
+      const vinylDisc = document.getElementById("vinylDisc");
+      const vinylArm = document.getElementById("vinylArm");
+      const vinylPlayBtn = document.getElementById("vinylPlayBtn");
+
+      const cdDays = document.getElementById("cdDays");
+      const cdHours = document.getElementById("cdHours");
+      const cdMins = document.getElementById("cdMins");
+      const cdSecs = document.getElementById("cdSecs");
+      const cdHeading = document.getElementById("cdHeading");
+      const cdNote = document.getElementById("cdNote");
+
+      const candles = Array.from(document.querySelectorAll(".candle"));
+      const blowAllBtn = document.getElementById("blowAllBtn");
+      const wishMsg = document.getElementById("wishMsg");
+
+      const confettiBtn = document.getElementById("confettiBtn");
+      const musicBtn = document.getElementById("musicBtn");
+      const editBtn = document.getElementById("editBtn");
+      const editModal = document.getElementById("editModal");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const saveEditBtn = document.getElementById("saveEditBtn");
+      const inNicknames = document.getElementById("inNicknames");
+      const inMessage = document.getElementById("inMessage");
+      const inSign = document.getElementById("inSign");
+
+      let nickIdx = 0;
+
+      function renderTags() {
+        nickTags.innerHTML = "";
+        cardData.nicknames.forEach((name, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nick-tag" + (idx === nickIdx ? " active" : "");
+          btn.textContent = name;
+          btn.addEventListener("click", (e) => {
+            selectNickname(idx);
+            const rect = e.target.getBoundingClientRect();
+            burstPetals(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+          });
+          nickTags.appendChild(btn);
+        });
+      }
+
+      function selectNickname(idx) {
+        nickIdx = idx % cardData.nicknames.length;
+        nickSpotlight.style.opacity = "0";
+        nickSpotlight.style.transform = "translateY(-4px)";
+        setTimeout(() => {
+          nickSpotlight.textContent = cardData.nicknames[nickIdx];
+          nickSpotlight.style.opacity = "1";
+          nickSpotlight.style.transform = "translateY(0)";
+        }, 140);
+        Array.from(nickTags.children).forEach((el, i) => {
+          el.classList.toggle("active", i === nickIdx);
+        });
+      }
+
+      function applyCardData() {
+        nickIdx = 0;
+        nickSpotlight.textContent = cardData.nicknames[0] || "Aastha";
+        letterBody.textContent = cardData.message;
+        letterSign.textContent = cardData.sign;
+        renderTags();
+      }
+      applyCardData();
+
+      nickSpotlight.addEventListener("click", () => selectNickname(nickIdx + 1));
+      setInterval(() => {
+        if (editModal.classList.contains("hidden")) selectNickname(nickIdx + 1);
+      }, 3300);
+
+      // Countdown
+      function updateCountdown() {
+        const diff = TARGET_DATE - Date.now();
+        if (diff <= 0) {
+          cdHeading.textContent = "Aaj tera din hai, Aastha";
+          cdDays.textContent = "00";
+          cdHours.textContent = "00";
+          cdMins.textContent = "00";
+          cdSecs.textContent = "00";
+          cdNote.textContent = "Happy Birthday! Treat ready rakhna.";
+          return;
+        }
+        cdDays.textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+        cdHours.textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+        cdMins.textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        cdSecs.textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // Soft Ambient Acoustic Chord Engine (Web Audio API)
+      let audioCtx = null;
+      let musicPlaying = false;
+      let chordTimer = null;
+      // Warm evening progression in D major / B minor (soft & relaxing)
+      const chords = [
+        [293.66, 369.99, 440.00, 554.37], // Dmaj7
+        [246.94, 293.66, 369.99, 440.00], // Bm7
+        [196.00, 246.94, 293.66, 369.99], // Gmaj7
+        [220.00, 277.18, 329.63, 415.30]  // A6/maj
+      ];
+      let chordIdx = 0;
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        } catch (e) {}
+      }
+
+      function playSoftChord() {
+        if (!musicPlaying || !audioCtx) return;
+        const chord = chords[chordIdx % chords.length];
+        chordIdx++;
+        chord.forEach((freq, i) => {
+          setTimeout(() => {
+            if (!musicPlaying || !audioCtx) return;
+            try {
+              const now = audioCtx.currentTime;
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.0005, now);
+              gain.gain.linearRampToValueAtTime(0.032, now + 0.14);
+              gain.gain.exponentialRampToValueAtTime(0.0005, now + 2.6);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 2.7);
+            } catch (e) {}
+          }, i * 190);
+        });
+        chordTimer = setTimeout(playSoftChord, 2900);
+      }
+
+      function setMusicState(on) {
+        ensureAudio();
+        musicPlaying = on;
+        clearTimeout(chordTimer);
+        vinylDisc.classList.toggle("playing", on);
+        vinylArm.classList.toggle("playing", on);
+        vinylPlayBtn.textContent = on ? "Pause Chords" : "Soft Chords";
+        musicBtn.textContent = on ? "♫" : "♪";
+        if (on) playSoftChord();
+      }
+
+      musicBtn.addEventListener("click", () => setMusicState(!musicPlaying));
+      vinylPlayBtn.addEventListener("click", () => setMusicState(!musicPlaying));
+
+      // Official YouTube Embed toggle for Dooron Dooron (loads on click so card stays fast)
+      const ytToggleBtn = document.getElementById("ytToggleBtn");
+      const ytEmbedWrap = document.getElementById("ytEmbedWrap");
+      const ytFrame = document.getElementById("ytFrame");
+      const YT_SRC = "https://www.youtube.com/embed/LV_wiOhO40Q?rel=0&autoplay=1";
+      let ytOpen = false;
+
+      ytToggleBtn.addEventListener("click", () => {
+        ytOpen = !ytOpen;
+        if (ytOpen) {
+          if (musicPlaying) setMusicState(false); // Don't overlap soft chords with actual song
+          ytFrame.src = YT_SRC;
+          ytEmbedWrap.classList.add("show");
+          ytToggleBtn.textContent = "Hide Player";
+          vinylDisc.classList.add("playing");
+          vinylArm.classList.add("playing");
+        } else {
+          ytFrame.src = "";
+          ytEmbedWrap.classList.remove("show");
+          ytToggleBtn.textContent = "Play Dooron Dooron";
+          if (!musicPlaying) {
+            vinylDisc.classList.remove("playing");
+            vinylArm.classList.remove("playing");
+          }
+        }
+      });
+
+      // Confetti / Bougainvillea Petal Burst Canvas
+      const cCanvas = document.getElementById("confettiCanvas");
+      const cCtx = cCanvas.getContext("2d");
+      let bursts = [];
+      let burstRaf = null;
+
+      function resizeConfetti() {
+        cCanvas.width = window.innerWidth;
+        cCanvas.height = window.innerHeight;
+      }
+      resizeConfetti();
+      window.addEventListener("resize", resizeConfetti);
+
+      const palette = ["#b81d5c", "#d63673", "#8f1446", "#e24d86", "#d4a373", "#4f6d47"];
+
+      function burstPetals(cx = cCanvas.width / 2, cy = cCanvas.height * 0.36, count = 48) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const v = 2.2 + Math.random() * 6;
+          bursts.push({
+            x: cx + (Math.random() - 0.5) * 40,
+            y: cy + (Math.random() - 0.5) * 24,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v - 3.2,
+            size: 6 + Math.random() * 6,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.14,
+            life: 95 + Math.random() * 55
+          });
+        }
+        if (!burstRaf) stepBursts();
+      }
+
+      function stepBursts() {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const p = bursts[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.vx *= 0.99;
+          p.rot += p.vr;
+          p.life--;
+
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+          cCtx.fillStyle = p.color;
+          cCtx.beginPath();
+          cCtx.moveTo(0, -p.size);
+          cCtx.bezierCurveTo(p.size * 0.78, -p.size * 0.58, p.size * 0.82, p.size * 0.55, 0, p.size * 0.75);
+          cCtx.bezierCurveTo(-p.size * 0.82, p.size * 0.55, -p.size * 0.78, -p.size * 0.58, 0, -p.size);
+          cCtx.fill();
+          cCtx.restore();
+
+          if (p.life <= 0 || p.y > cCanvas.height + 24) bursts.splice(i, 1);
+        }
+        if (bursts.length > 0) burstRaf = requestAnimationFrame(stepBursts);
+        else {
+          burstRaf = null;
+          cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        }
+      }
+
+      // Drifting Background Bougainvillea Petals
+      const pCanvas = document.getElementById("petalCanvas");
+      const pCtx = pCanvas.getContext("2d");
+      let petals = [];
+
+      function resizePetals() {
+        pCanvas.width = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+      }
+      resizePetals();
+      window.addEventListener("resize", resizePetals);
+
+      const petalColors = ["#b81d5c", "#d63673", "#e24d86", "#8f1446", "#ea7fa8"];
+      const petalCount = Math.min(24, Math.max(12, Math.floor(window.innerWidth / 65)));
+      for (let i = 0; i < petalCount; i++) {
+        petals.push({
+          x: Math.random() * pCanvas.width,
+          y: Math.random() * pCanvas.height,
+          size: 7 + Math.random() * 7.5,
+          vy: 0.42 + Math.random() * 0.68,
+          sway: Math.random() * Math.PI * 2,
+          swaySpeed: 0.011 + Math.random() * 0.015,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.022,
+          alpha: 0.28 + Math.random() * 0.36,
+          color: petalColors[Math.floor(Math.random() * petalColors.length)]
+        });
+      }
+
+      function animatePetals() {
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        for (const p of petals) {
+          p.sway += p.swaySpeed;
+          p.x += Math.sin(p.sway) * 0.62;
+          p.y += p.vy;
+          p.rot += p.vr;
+
+          if (p.y > pCanvas.height + 24) {
+            p.y = -20;
+            p.x = Math.random() * pCanvas.width;
+          }
+          if (p.x > pCanvas.width + 24) p.x = -20;
+          if (p.x < -24) p.x = pCanvas.width + 20;
+
+          pCtx.save();
+          pCtx.translate(p.x, p.y);
+          pCtx.rotate(p.rot);
+          pCtx.globalAlpha = p.alpha;
+          pCtx.fillStyle = p.color;
+          pCtx.beginPath();
+          pCtx.moveTo(0, -p.size);
+          pCtx.bezierCurveTo(p.size * 0.8, -p.size * 0.6, p.size * 0.85, p.size * 0.55, 0, p.size * 0.75);
+          pCtx.bezierCurveTo(-p.size * 0.85, p.size * 0.55, -p.size * 0.8, -p.size * 0.6, 0, -p.size);
+          pCtx.fill();
+          pCtx.restore();
+        }
+        requestAnimationFrame(animatePetals);
+      }
+      requestAnimationFrame(animatePetals);
+
+      // Copy helper with fallback
+      function copyTextSafe(text, doneCb) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(doneCb).catch(() => fallbackCopy(text, doneCb));
+        } else {
+          fallbackCopy(text, doneCb);
+        }
+      }
+      function fallbackCopy(text, doneCb) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          doneCb();
+        } catch (e) {}
+      }
+
+      // ===== Aastha's Reply Box =====
+      const REPLY_KEY = "aastha_bday_reply_v1";
+      const replyInput = document.getElementById("replyInput");
+      const saveReplyBtn = document.getElementById("saveReplyBtn");
+      const copyReplyBtn = document.getElementById("copyReplyBtn");
+      const replyStatus = document.getElementById("replyStatus");
+      const savedReplyCard = document.getElementById("savedReplyCard");
+      const savedReplyText = document.getElementById("savedReplyText");
+
+      function renderSavedReply(text) {
+        if (text && text.trim()) {
+          savedReplyText.textContent = text.trim();
+          savedReplyCard.classList.add("show");
+          replyInput.value = text.trim();
+        }
+      }
+
+      try {
+        renderSavedReply(localStorage.getItem(REPLY_KEY) || "");
+      } catch (e) {}
+
+      saveReplyBtn.addEventListener("click", () => {
+        const val = replyInput.value.trim();
+        if (!val) {
+          replyStatus.textContent = "Pehle kuch likh to le!";
+          return;
+        }
+        try { localStorage.setItem(REPLY_KEY, val); } catch (e) {}
+        renderSavedReply(val);
+        replyStatus.textContent = "Saved!";
+        burstPetals(cCanvas.width / 2, cCanvas.height * 0.48, 22);
+        setTimeout(() => { replyStatus.textContent = ""; }, 2200);
+      });
+
+      copyReplyBtn.addEventListener("click", () => {
+        const val = replyInput.value.trim();
+        if (!val) {
+          replyStatus.textContent = "Khaali note copy nahi hoga!";
+          return;
+        }
+        const formatted = `From Aastha:\n${val}`;
+        copyTextSafe(formatted, () => {
+          replyStatus.textContent = "Copied — Instagram DM mein paste kar de!";
+          setTimeout(() => { replyStatus.textContent = ""; }, 2800);
+        });
+      });
+
+      // ===== Playful Flirt + Ragebait Dodging Button =====
+      const teaseArena = document.getElementById("teaseArena");
+      const teaseYesBtn = document.getElementById("teaseYesBtn");
+      const teaseNoBtn = document.getElementById("teaseNoBtn");
+      const teaseReply = document.getElementById("teaseReply");
+
+      const dodgeLines = [
+        "Pakad ke dikhao, chhotu shikari.",
+        "Jhooth mat bolo, asul.",
+        "Ye button bhi meri side hai.",
+        "Dora ko rasta nahi mil raha kya?",
+        "Itna attitude? Phir se try kar.",
+        "Nice try, chubby cheeks."
+      ];
+      let dodgeCount = 0;
+
+      function dodgeNoButton(e) {
+        if (e) e.preventDefault();
+        const arenaRect = teaseArena.getBoundingClientRect();
+        const btnW = teaseNoBtn.offsetWidth || 100;
+        const btnH = teaseNoBtn.offsetHeight || 38;
+        const pad = 12;
+        const maxX = Math.max(pad, arenaRect.width - btnW - pad);
+        const maxY = Math.max(pad, arenaRect.height - btnH - pad);
+        const nx = pad + Math.random() * (maxX - pad);
+        const ny = pad + Math.random() * (maxY - pad);
+
+        teaseNoBtn.classList.add("floating");
+        teaseNoBtn.style.left = nx + "px";
+        teaseNoBtn.style.top = ny + "px";
+        teaseReply.textContent = dodgeLines[dodgeCount % dodgeLines.length];
+        dodgeCount++;
+      }
+
+      teaseNoBtn.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") dodgeNoButton(e);
+      });
+      teaseNoBtn.addEventListener("click", dodgeNoButton);
+
+      teaseYesBtn.addEventListener("click", (e) => {
+        const rect = e.target.getBoundingClientRect();
+        burstPetals(rect.left + rect.width / 2, rect.top + rect.height / 2, 34);
+        teaseNoBtn.classList.remove("floating");
+        teaseNoBtn.style.left = "";
+        teaseNoBtn.style.top = "";
+        teaseReply.textContent = dodgeCount > 0
+          ? `Aakhir sach maan hi liya (${dodgeCount} tries ke baad). Smart move, aasu.`
+          : "Janta tha, yuvaa. Screenshot rakh lunga is baat ka.";
+      });
+
+      // ===== Sealed Wish Input =====
+      const WISH_KEY = "aastha_bday_wish_v1";
+      const wishInput = document.getElementById("wishInput");
+      const sealedWishCard = document.getElementById("sealedWishCard");
+      const sealedWishText = document.getElementById("sealedWishText");
+      const toggleWishBtn = document.getElementById("toggleWishBtn");
+      const copyWishBtn = document.getElementById("copyWishBtn");
+
+      function showSealedWish(text) {
+        if (!text || !text.trim()) return;
+        sealedWishText.textContent = text.trim();
+        sealedWishText.classList.add("blurred");
+        sealedWishCard.classList.add("show");
+      }
+
+      try {
+        const savedWish = localStorage.getItem(WISH_KEY) || "";
+        if (savedWish) {
+          wishInput.value = savedWish;
+          showSealedWish(savedWish);
+        }
+      } catch (e) {}
+
+      toggleWishBtn.addEventListener("click", () => {
+        sealedWishText.classList.toggle("blurred");
+      });
+
+      copyWishBtn.addEventListener("click", () => {
+        const text = sealedWishText.textContent.trim();
+        if (!text) return;
+        copyTextSafe(`Aastha's Birthday Wish:\n${text}`, () => {
+          wishMsg.textContent = "Wish copied — save kar le ya bhej de.";
+        });
+      });
+
+      // Candles + Smoke
+      function spawnSmoke(candleEl) {
+        for (let i = 0; i < 3; i++) {
+          setTimeout(() => {
+            const s = document.createElement("span");
+            s.className = "smoke";
+            candleEl.appendChild(s);
+            setTimeout(() => s.remove(), 1200);
+          }, i * 110);
+        }
+      }
+
+      function checkAllOut() {
+        const allOut = candles.every(c => c.classList.contains("out"));
+        if (allOut) {
+          const typedWish = wishInput.value.trim();
+          if (typedWish) {
+            try { localStorage.setItem(WISH_KEY, typedWish); } catch (e) {}
+            showSealedWish(typedWish);
+            wishMsg.textContent = "Wish sealed. Jo maanga hai woh sab poora ho, Aastha.";
+          } else {
+            wishMsg.textContent = "Done. Jo maanga hai woh sab poora ho, Aastha.";
+          }
+          blowAllBtn.textContent = "Relight Candles";
+          burstPetals(cCanvas.width / 2, cCanvas.height * 0.45, 72);
+        } else {
+          blowAllBtn.textContent = "Blow Out Candles";
+        }
+      }
+
+      candles.forEach(c => {
+        c.addEventListener("click", () => {
+          c.classList.toggle("out");
+          if (c.classList.contains("out")) {
+            spawnSmoke(c);
+            wishMsg.textContent = "Bas thoda aur...";
+          }
+          checkAllOut();
+        });
+      });
+
+      blowAllBtn.addEventListener("click", () => {
+        const allOut = candles.every(c => c.classList.contains("out"));
+        if (allOut) {
+          candles.forEach(c => c.classList.remove("out"));
+          wishMsg.textContent = "";
+          blowAllBtn.textContent = "Blow Out Candles";
+        } else {
+          candles.forEach(c => {
+            if (!c.classList.contains("out")) spawnSmoke(c);
+            c.classList.add("out");
+          });
+          checkAllOut();
+        }
+      });
+
+      // Open Envelope
+      openCardBtn.addEventListener("click", () => {
+        envelopeScreen.classList.add("opened");
+        burstPetals(cCanvas.width / 2, cCanvas.height * 0.35, 56);
+        setMusicState(true);
+      });
+
+      confettiBtn.addEventListener("click", () => burstPetals(cCanvas.width / 2, cCanvas.height * 0.32, 48));
+
+      // ===== Open When... Mini Envelopes =====
+      const owNotes = {
+        mood: {
+          title: "Open when · mood off ho",
+          text: "Thoda ruko, Dooron Dooron lagao, gehri saans lo — har bura din shaam tak halka pad jaata hai. Aur haan, agar sunne wala koi chahiye to main ek text door hoon."
+        },
+        miss: {
+          title: "Open when · meri yaad aaye",
+          text: "Jhooth mat bolo, thodi to aati hi hogi. Bas ek random message daal dena — koi formal hi-hello ki zaroorat nahi, purani bakwaas seedha continue karenge."
+        },
+        bored: {
+          title: "Open when · bore ho rahi ho",
+          text: "Upar jaake phir se ragebait wala 'Bilkul nahi' button pakadne ki koshish kar, ya chupchaap apne next outing ka plan batao, Dora the explorer."
+        }
+      };
+      const owButtons = Array.from(document.querySelectorAll(".mini-env"));
+      const owReveal = document.getElementById("openWhenReveal");
+      const owTitle = document.getElementById("owTitle");
+      const owText = document.getElementById("owText");
+
+      owButtons.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const key = btn.getAttribute("data-ow");
+          const item = owNotes[key];
+          if (!item) return;
+          owButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          owTitle.textContent = item.title;
+          owText.textContent = item.text;
+          owReveal.classList.add("show");
+          const rect = e.currentTarget.getBoundingClientRect();
+          burstPetals(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+        });
+      });
+
+      // Scroll-reveal
+      const reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.14 });
+        reveals.forEach(el => io.observe(el));
+      } else {
+        reveals.forEach(el => el.classList.add("in-view"));
+      }
+
+      // Edit Modal
+      editBtn.addEventListener("click", () => {
+        inNicknames.value = cardData.nicknames.join(", ");
+        inMessage.value = cardData.message;
+        inSign.value = cardData.sign;
+        editModal.classList.remove("hidden");
+      });
+
+      cancelEditBtn.addEventListener("click", () => editModal.classList.add("hidden"));
+
+      saveEditBtn.addEventListener("click", () => {
+        const parsed = inNicknames.value.split(",").map(s => s.trim()).filter(Boolean);
+        cardData = {
+          nicknames: parsed.length ? parsed : [...defaults.nicknames],
+          message: inMessage.value.trim() || defaults.message,
+          sign: inSign.value.trim() || defaults.sign
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cardData));
+        } catch (e) {}
+        applyCardData();
+        editModal.classList.add("hidden");
+      });
+    })();
+  </script>
+</body>
+</html>
